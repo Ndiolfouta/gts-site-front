@@ -1,317 +1,314 @@
 
-/* ============================================================
-   GTS-S.A. — JAVASCRIPT FRONT-END
-   Menu mobile, animations et formulaire de contact
-============================================================ */
+/* =====================================================
+   GTS-S.A. — JAVASCRIPT PRINCIPAL
+   Menu mobile | Animations | Compteurs | Formulaire
+===================================================== */
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-    /* =================================
+    /* =====================================
        1. MENU MOBILE
-    ================================= */
+    ===================================== */
 
-    var header = document.getElementById('site-header');
-    var toggle = document.getElementById('menuToggle');
+    const header = document.getElementById("site-header");
+    const toggle = document.getElementById("menuToggle");
 
-    if (toggle && header) {
+    if (header && toggle) {
 
-        toggle.addEventListener('click', function () {
+        toggle.setAttribute("aria-expanded", "false");
 
-            var isOpen = header.classList.toggle('open');
+        toggle.addEventListener("click", function () {
+            const isOpen = header.classList.toggle("open");
 
-            toggle.setAttribute('aria-expanded', String(isOpen));
+            toggle.setAttribute("aria-expanded", String(isOpen));
+            toggle.setAttribute(
+                "aria-label",
+                isOpen ? "Fermer le menu" : "Ouvrir le menu"
+            );
 
+            toggle.textContent = isOpen ? "✕" : "☰";
         });
 
-        var menuLinks = header.querySelectorAll('nav a');
-
-        menuLinks.forEach(function (link) {
-
-            link.addEventListener('click', function () {
-
-                header.classList.remove('open');
-
-                toggle.setAttribute('aria-expanded', 'false');
-
+        // Fermer le menu après un clic sur un lien
+        header.querySelectorAll("nav a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                header.classList.remove("open");
+                toggle.textContent = "☰";
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute("aria-label", "Ouvrir le menu");
             });
+        });
 
+        // Fermer le menu avec la touche Échap
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                header.classList.remove("open");
+                toggle.textContent = "☰";
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute("aria-label", "Ouvrir le menu");
+            }
         });
 
     }
 
 
-    /* =================================
-       2. ANIMATIONS AU DEFILEMENT
-    ================================= */
+    /* =====================================
+       2. ANIMATIONS AU DÉFILEMENT
+    ===================================== */
 
-    var revealElements = document.querySelectorAll(
-        '.section-head, .fact, .director, .activity, ' +
-        '.eng-item, .news-card, .contact-list .row, ' +
-        '.board-item, .fleet-gallery, .presentation-grid'
+    const revealElements = document.querySelectorAll(
+        ".section-head, .activity, .news-card, " +
+        ".eng-item, .director, .fact-item, " +
+        ".contact-info, .contact-form, " +
+        ".presentation-grid, .fleet-gallery, .img-frame"
     );
 
-    if ('IntersectionObserver' in window) {
+    if ("IntersectionObserver" in window) {
 
-        var revealObserver = new IntersectionObserver(
+        const observer = new IntersectionObserver(function (entries, obs) {
 
-            function (entries, observer) {
+            entries.forEach(function (entry) {
 
-                entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    obs.unobserve(entry.target);
+                }
 
-                    if (entry.isIntersecting) {
+            });
 
-                        entry.target.classList.add('is-visible');
-
-                        observer.unobserve(entry.target);
-
-                    }
-
-                });
-
-            },
-
-            {
-                threshold: 0.12,
-                rootMargin: '0px 0px -35px 0px'
-            }
-
-        );
+        }, {
+            threshold: 0.12,
+            rootMargin: "0px 0px -30px 0px"
+        });
 
         revealElements.forEach(function (element) {
-
-            element.classList.add('reveal');
-
-            revealObserver.observe(element);
-
+            element.classList.add("reveal");
+            observer.observe(element);
         });
 
     } else {
 
         revealElements.forEach(function (element) {
-
-            element.classList.add('is-visible');
-
+            element.classList.add("is-visible");
         });
 
     }
 
 
-    /* =================================
-       3. FORMULAIRE DE CONTACT
-    ================================= */
+    /* =====================================
+       3. COMPTEURS ANIMÉS
+    ===================================== */
 
-    var form = document.getElementById('contactForm');
+    const counters = document.querySelectorAll(
+        ".board-num[data-target]"
+    );
+
+    function animateCounter(element) {
+
+        const target = parseInt(
+            element.getAttribute("data-target"),
+            10
+        );
+
+        const suffix = element.getAttribute("data-suffix") || "";
+        const duration = 1800;
+        const startTime = performance.now();
+
+        function updateCounter(currentTime) {
+
+            const progress = Math.min(
+                (currentTime - startTime) / duration,
+                1
+            );
+
+            const eased = 1 - Math.pow(1 - progress, 2);
+
+            element.textContent =
+                Math.round(target * eased) + suffix;
+
+            if (progress < 1) {
+                requestAnimationFrame(updateCounter);
+            }
+
+        }
+
+        requestAnimationFrame(updateCounter);
+    }
+
+    if ("IntersectionObserver" in window) {
+
+        const counterObserver = new IntersectionObserver(
+            function (entries, observer) {
+
+                entries.forEach(function (entry) {
+
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+
+                });
+
+            },
+            { threshold: 0.5 }
+        );
+
+        counters.forEach(function (counter) {
+            counterObserver.observe(counter);
+        });
+
+    } else {
+
+        counters.forEach(function (counter) {
+            animateCounter(counter);
+        });
+
+    }
+
+
+    /* =====================================
+       4. BARRE DE PROGRESSION
+    ===================================== */
+
+    let progressBar = document.querySelector(".scroll-progress");
+
+    if (!progressBar) {
+        progressBar = document.createElement("div");
+        progressBar.className = "scroll-progress";
+        document.body.appendChild(progressBar);
+    }
+
+    function updateProgress() {
+
+        const scrollTop = window.scrollY;
+        const scrollHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+
+        const progress = scrollHeight > 0
+            ? (scrollTop / scrollHeight) * 100
+            : 0;
+
+        progressBar.style.width = progress + "%";
+    }
+
+    window.addEventListener("scroll", updateProgress, {
+        passive: true
+    });
+
+    updateProgress();
+
+
+    /* =====================================
+       5. FORMULAIRE DE CONTACT
+    ===================================== */
+
+    const form = document.getElementById("contactForm");
 
     if (form) {
 
-        var submitBtn = document.getElementById('submitBtn');
-        var formMsg = document.getElementById('formMsg');
-
+        const submitBtn = document.getElementById("submitBtn");
+        const formMsg = document.getElementById("formMsg");
 
         function setFieldError(fieldName, hasError) {
 
-            var field = form.querySelector(
-                '[data-field="' + fieldName + '"]'
-            );
+            const field = form.elements.namedItem(fieldName);
 
             if (field) {
-
-                field.classList.toggle('field-error', hasError);
-
+                field.style.borderColor = hasError
+                    ? "#C62828"
+                    : "";
             }
-
         }
-
 
         function validate(data) {
 
-            var valid = true;
+            let valid = true;
 
-            // Vérification du nom
+            const name = data.get("name");
+            const email = data.get("email");
+            const message = data.get("message");
 
-            if (!data.name.trim()) {
+            setFieldError("name", !name || !name.trim());
+            setFieldError(
+                "email",
+                !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            );
+            setFieldError(
+                "message",
+                !message || !message.trim()
+            );
 
-                setFieldError('name', true);
+            if (!name || !name.trim()) valid = false;
 
+            if (
+                !email ||
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            ) {
                 valid = false;
-
-            } else {
-
-                setFieldError('name', false);
-
             }
 
-
-            // Vérification de l'adresse e-mail
-
-            var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-            if (!emailPattern.test(data.email.trim())) {
-
-                setFieldError('email', true);
-
-                valid = false;
-
-            } else {
-
-                setFieldError('email', false);
-
-            }
-
-
-            // Vérification du message
-
-            if (!data.message.trim()) {
-
-                setFieldError('message', true);
-
-                valid = false;
-
-            } else {
-
-                setFieldError('message', false);
-
-            }
+            if (!message || !message.trim()) valid = false;
 
             return valid;
-
         }
 
+        form.addEventListener("submit", function (event) {
 
-        // Simulation d'envoi : aucun serveur n'est connecté.
+            event.preventDefault();
 
-        function simulateSend(data) {
+            const data = new FormData(form);
 
-            return new Promise(function (resolve) {
+            // Protection anti-spam : champ invisible
+            const website = data.get("website");
 
-                setTimeout(function () {
-
-                    resolve({
-
-                        success: true,
-
-                        message:
-                            'Merci ' + data.name +
-                            ', votre message a bien été pris en compte.'
-
-                    });
-
-                }, 700);
-
-            });
-
-        }
-
-
-        form.addEventListener('submit', function (e) {
-
-            e.preventDefault();
-
-            var data = {
-
-                name: form.elements.name.value,
-
-                email: form.elements.email.value,
-
-                message: form.elements.message.value,
-
-                website: form.elements.website
-                    ? form.elements.website.value
-                    : ''
-
-            };
-
-
-            if (formMsg) {
-
-                formMsg.className = 'form-msg';
-
-                formMsg.textContent = '';
-
+            if (website && website.trim() !== "") {
+                return;
             }
-
 
             if (!validate(data)) {
 
                 if (formMsg) {
-
-                    formMsg.className = 'form-msg error';
-
                     formMsg.textContent =
-                        'Merci de corriger les champs indiqués ci-dessus.';
-
+                        "Veuillez vérifier les champs obligatoires.";
+                    formMsg.style.color = "#C62828";
                 }
 
                 return;
-
             }
-
 
             if (submitBtn) {
-
                 submitBtn.disabled = true;
-
-                submitBtn.textContent = 'Envoi en cours…';
-
+                submitBtn.textContent = "Envoi en cours...";
             }
 
+            if (formMsg) {
+                formMsg.textContent = "Traitement de votre demande...";
+                formMsg.style.color = "#12723C";
+            }
 
-            simulateSend(data)
+            /*
+              Simulation locale uniquement.
+              Ce code ne transmet pas réellement le message
+              à l'adresse contact@gts-sa.sn.
+            */
 
-                .then(function (result) {
+            setTimeout(function () {
 
-                    if (result.success) {
+                if (formMsg) {
+                    formMsg.textContent =
+                        "Votre formulaire a été validé. " +
+                        "L'envoi réel nécessite une connexion à un service serveur.";
+                    formMsg.style.color = "#12723C";
+                }
 
-                        if (formMsg) {
+                form.reset();
 
-                            formMsg.className = 'form-msg success';
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Envoyer le message";
+                }
 
-                            formMsg.textContent = result.message;
-
-                        }
-
-                        form.reset();
-
-                    } else {
-
-                        if (formMsg) {
-
-                            formMsg.className = 'form-msg error';
-
-                            formMsg.textContent =
-                                result.message ||
-                                "Une erreur s'est produite. Merci de réessayer.";
-
-                        }
-
-                    }
-
-                })
-
-                .catch(function () {
-
-                    if (formMsg) {
-
-                        formMsg.className = 'form-msg error';
-
-                        formMsg.textContent =
-                            "Une erreur s'est produite. Merci de réessayer.";
-
-                    }
-
-                })
-
-                .finally(function () {
-
-                    if (submitBtn) {
-
-                        submitBtn.disabled = false;
-
-                        submitBtn.textContent = 'Envoyer le message';
-
-                    }
-
-                });
+            }, 1000);
 
         });
 
