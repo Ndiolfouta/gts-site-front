@@ -1,29 +1,34 @@
 
+/* =========================================================
+   GTS-S.A. — FEUILLE DE STYLE INSTITUTIONNELLE
+   Design responsive, animations et interactions
+========================================================= */
+
+/* VARIABLES */
 :root {
-  /* CHARTE GRAPHIQUE OFFICIELLE GTS-SA */
   --green-deep: #064218;
   --green: #12723C;
   --green-mid: #4D9B61;
   --green-light: #A1D6AA;
   --green-pale: #F0F8F1;
 
-  /* Couleurs complémentaires */
   --paper: #FFFFFF;
   --paper-soft: #F7FBF7;
   --ink: #25432D;
   --grey: #64776A;
   --line: #DCEBDF;
 
-  /* Compatibilité avec les anciennes classes */
   --navy: #064218;
   --gold: #12723C;
   --gold-deep: #12723C;
 
   --shadow: 0 8px 30px rgba(6, 66, 24, 0.08);
   --shadow-lg: 0 20px 50px rgba(6, 66, 24, 0.14);
+
+  --transition: 0.3s ease;
 }
 
-/* RESET ET BASE */
+/* RESET */
 * {
   margin: 0;
   padding: 0;
@@ -32,6 +37,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -54,24 +60,39 @@ a {
   text-decoration: none;
 }
 
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
 .wrap {
   max-width: 1180px;
   margin: 0 auto;
   padding: 0 32px;
 }
 
-img {
-  max-width: 100%;
-  display: block;
-}
-
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
 
-/* HEADER */
+/* =========================================================
+   HEADER ET NAVIGATION
+========================================================= */
+
 header {
   position: sticky;
   top: 0;
@@ -80,6 +101,11 @@ header {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 12px rgba(6, 66, 24, 0.04);
+  transition: box-shadow var(--transition);
+}
+
+header:hover {
+  box-shadow: 0 5px 20px rgba(6, 66, 24, 0.08);
 }
 
 .nav-inner {
@@ -101,19 +127,18 @@ header {
 }
 
 .brand .mark {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-    background: #fff;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #fff;
 }
 
 .brand .mark img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    image-rendering: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 nav ul {
@@ -123,18 +148,33 @@ nav ul {
 }
 
 nav a {
+  position: relative;
   font-size: 14px;
   font-weight: 600;
   color: var(--green-deep);
   padding: 8px 0;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color var(--transition);
+}
+
+nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--green);
+  transition: width var(--transition);
 }
 
 nav a:hover,
 nav a.active {
   color: var(--green);
-  border-color: var(--green);
+}
+
+nav a:hover::after,
+nav a.active::after {
+  width: 100%;
 }
 
 .nav-cta {
@@ -145,7 +185,7 @@ nav a.active {
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
-  transition: background 0.2s, transform 0.2s;
+  transition: background var(--transition), transform var(--transition);
 }
 
 .nav-cta:hover {
@@ -163,6 +203,12 @@ nav a.active {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.menu-toggle:hover {
+  background: var(--green);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 860px) {
@@ -188,6 +234,7 @@ nav a.active {
     border-bottom: 1px solid var(--line);
     padding: 18px 32px 24px;
     box-shadow: var(--shadow);
+    animation: menu-appear 0.25s ease;
   }
 
   header.open nav ul {
@@ -201,7 +248,21 @@ nav a.active {
   }
 }
 
-/* PAGE HERO */
+@keyframes menu-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   PAGE HERO
+========================================================= */
+
 .page-hero {
   padding: 72px 0 56px;
   background: linear-gradient(180deg, var(--green-pale) 0%, var(--paper) 100%);
@@ -230,7 +291,10 @@ nav a.active {
   color: var(--grey);
 }
 
-/* HOME HERO */
+/* =========================================================
+   ACCUEIL — HERO PRINCIPAL
+========================================================= */
+
 .hero {
   position: relative;
   overflow: hidden;
@@ -298,13 +362,13 @@ nav a.active {
   font-weight: 700;
   font-size: 15px;
   display: inline-block;
-  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .btn-primary:hover {
   background: #1A8549;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
 }
 
@@ -316,12 +380,13 @@ nav a.active {
   font-weight: 700;
   font-size: 15px;
   display: inline-block;
-  transition: all 0.2s;
+  transition: all var(--transition);
 }
 
 .btn-secondary:hover {
   background: #fff;
   color: var(--green-deep);
+  transform: translateY(-3px);
 }
 
 .hero-photo {
@@ -337,6 +402,11 @@ nav a.active {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.hero-photo:hover img {
+  transform: scale(1.04);
 }
 
 .hero-photo::after {
@@ -344,6 +414,7 @@ nav a.active {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 50%, rgba(6, 66, 24, 0.35) 100%);
+  pointer-events: none;
 }
 
 @media (max-width: 900px) {
@@ -358,7 +429,10 @@ nav a.active {
   }
 }
 
-/* LIGNE FERROVIAIRE */
+/* =========================================================
+   LIGNE FERROVIAIRE
+========================================================= */
+
 .route {
   margin-top: 52px;
   padding-top: 28px;
@@ -400,6 +474,12 @@ nav a.active {
   border-radius: 50%;
   background: var(--green-deep);
   border: 2px solid var(--green-light);
+  transition: transform var(--transition), background var(--transition);
+}
+
+.stop:hover .dot {
+  transform: scale(1.5);
+  background: var(--green-light);
 }
 
 .stop.major .dot {
@@ -425,7 +505,10 @@ nav a.active {
   }
 }
 
-/* STATS */
+/* =========================================================
+   STATISTIQUES
+========================================================= */
+
 .board {
   background: var(--paper-soft);
   padding: 56px 0;
@@ -444,11 +527,11 @@ nav a.active {
   padding: 26px 22px;
   box-shadow: var(--shadow);
   border-top: 3px solid var(--green);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform var(--transition), box-shadow var(--transition);
 }
 
 .board-item:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   box-shadow: var(--shadow-lg);
 }
 
@@ -471,7 +554,10 @@ nav a.active {
   }
 }
 
-/* SECTIONS */
+/* =========================================================
+   SECTIONS
+========================================================= */
+
 section {
   padding: 88px 0;
 }
@@ -501,7 +587,10 @@ section {
   color: var(--grey);
 }
 
-/* PRESENTATION */
+/* =========================================================
+   PRESENTATION
+========================================================= */
+
 .presentation-grid {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
@@ -530,6 +619,12 @@ section {
   background: var(--green-pale);
   border-radius: 4px;
   border-left: 3px solid var(--green);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.fact:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
 }
 
 .fact dt {
@@ -550,7 +645,10 @@ section {
   }
 }
 
-/* MESSAGE DU DIRECTEUR GENERAL */
+/* =========================================================
+   MESSAGE DU DIRECTEUR GENERAL
+========================================================= */
+
 .director {
   display: grid;
   grid-template-columns: 300px 1fr;
@@ -559,6 +657,11 @@ section {
   background: var(--green-pale);
   border-radius: 8px;
   padding: 48px;
+  transition: box-shadow var(--transition);
+}
+
+.director:hover {
+  box-shadow: var(--shadow);
 }
 
 .director .img-frame {
@@ -618,7 +721,10 @@ section {
   }
 }
 
-/* ACTIVITES */
+/* =========================================================
+   ACTIVITES
+========================================================= */
+
 .activities-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -630,12 +736,12 @@ section {
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 34px 28px;
-  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+  transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
 }
 
 .activity:hover {
   box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   border-color: var(--green);
 }
 
@@ -665,7 +771,10 @@ section {
   }
 }
 
-/* GALERIE FLOTTE */
+/* =========================================================
+   GALERIE FLOTTE
+========================================================= */
+
 .fleet-gallery {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -691,11 +800,11 @@ section {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.4s;
+  transition: transform 0.6s ease;
 }
 
 .img-frame:hover img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
 
 @media (max-width: 760px) {
@@ -711,7 +820,10 @@ section {
   }
 }
 
-/* ENGAGEMENTS */
+/* =========================================================
+   ENGAGEMENTS
+========================================================= */
+
 .engagements {
   background: linear-gradient(135deg, var(--green-deep) 0%, #0B5729 100%);
   color: #fff;
@@ -750,6 +862,12 @@ section {
   font-weight: 700;
   font-size: 15px;
   margin-bottom: 18px;
+  transition: transform var(--transition), background var(--transition);
+}
+
+.eng-item:hover .icon {
+  transform: translateY(-4px);
+  background: rgba(161, 214, 170, 0.3);
 }
 
 .eng-item h3 {
@@ -780,7 +898,10 @@ section {
   }
 }
 
-/* ACTUALITES */
+/* =========================================================
+   ACTUALITES
+========================================================= */
+
 .news-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -792,12 +913,12 @@ section {
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition: box-shadow var(--transition), transform var(--transition);
 }
 
 .news-card:hover {
   box-shadow: var(--shadow-lg);
-  transform: translateY(-4px);
+  transform: translateY(-5px);
 }
 
 .news-card .img-frame {
@@ -844,7 +965,10 @@ section {
   }
 }
 
-/* CONTACT */
+/* =========================================================
+   CONTACT
+========================================================= */
+
 .contact {
   background: var(--paper-soft);
 }
@@ -867,6 +991,12 @@ section {
   border-radius: 4px;
   padding: 18px 20px;
   border-left: 3px solid var(--green);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.contact-list .row:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
 }
 
 .contact-list dt {
@@ -886,6 +1016,11 @@ section {
   border-radius: 6px;
   padding: 32px;
   box-shadow: var(--shadow);
+  transition: box-shadow var(--transition);
+}
+
+.form:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 .form input,
@@ -899,7 +1034,7 @@ section {
   color: var(--ink);
   margin-bottom: 16px;
   border-radius: 4px;
-  transition: border-color 0.15s;
+  transition: border-color var(--transition), background var(--transition);
 }
 
 .form input:focus,
@@ -926,12 +1061,12 @@ section {
   font-size: 15px;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition: background var(--transition), transform var(--transition);
 }
 
 .form button:hover {
   background: var(--green-deep);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .form button:disabled {
@@ -983,11 +1118,21 @@ section {
   }
 }
 
-/* FOOTER */
+/* =========================================================
+   FOOTER INSTITUTIONNEL
+========================================================= */
+
 footer {
   background: var(--green-deep);
   color: #D5EBDD;
   padding: 56px 0 32px;
+  margin-top: 0;
+}
+
+.site-footer {
+  background: var(--green-deep);
+  color: #fff;
+  padding: 55px 0 22px;
   margin-top: 0;
 }
 
@@ -998,6 +1143,12 @@ footer {
   gap: 32px;
   padding-bottom: 32px;
   border-bottom: 1px solid rgba(161, 214, 170, 0.2);
+}
+
+.site-footer .footer-top {
+  align-items: flex-start;
+  gap: 50px;
+  padding-bottom: 35px;
 }
 
 .footer-brand {
@@ -1016,10 +1167,42 @@ footer {
   object-fit: cover;
 }
 
+.site-footer .footer-brand {
+  display: block;
+}
+
+.site-footer .footer-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.site-footer .footer-brand img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  padding: 5px;
+}
+
+.site-footer .footer-brand p {
+  color: rgba(255,255,255,.7);
+  margin-top: 12px;
+  font-size: 14px;
+}
+
 .footer-links {
   display: flex;
   gap: 56px;
   flex-wrap: wrap;
+}
+
+.site-footer .footer-links {
+  gap: 85px;
 }
 
 .footer-links h4 {
@@ -1028,6 +1211,22 @@ footer {
   margin-bottom: 14px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.site-footer .footer-column h4 {
+  color: #fff;
+  font-size: 16px;
+  position: relative;
+}
+
+.site-footer .footer-column h4::after {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 3px;
+  background: var(--green-light);
+  margin-top: 8px;
+  border-radius: 5px;
 }
 
 .footer-links ul {
@@ -1039,8 +1238,27 @@ footer {
   margin-bottom: 10px;
 }
 
+.site-footer .footer-column li {
+  margin: 11px 0;
+  color: rgba(255,255,255,.75);
+  font-size: 14px;
+}
+
+.footer-links a {
+  transition: color var(--transition), padding-left var(--transition);
+}
+
 .footer-links a:hover {
   color: var(--green-light);
+}
+
+.site-footer .footer-column a {
+  color: rgba(255,255,255,.75);
+}
+
+.site-footer .footer-column a:hover {
+  color: #fff;
+  padding-left: 5px;
 }
 
 .footer-bottom {
@@ -1053,7 +1271,16 @@ footer {
   align-items: center;
 }
 
+.site-footer .footer-bottom {
+  border-top: 1px solid rgba(255,255,255,.18);
+  padding-top: 22px;
+  gap: 20px;
+  color: rgba(255,255,255,.7);
+  font-size: 13px;
+}
+
 /* RESEAUX SOCIAUX */
+
 .social-links {
   display: flex;
   gap: 12px;
@@ -1068,24 +1295,69 @@ footer {
   border-radius: 4px;
   background: rgba(161, 214, 170, 0.15);
   color: #fff;
-  transition: background 0.18s, color 0.18s, transform 0.18s;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
 }
 
 .social-links a svg {
   width: 18px;
   height: 18px;
+  fill: currentColor;
 }
 
 .social-links a:hover {
   background: var(--green-light);
   color: var(--green-deep);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-/* ANIMATIONS D'APPARITION */
+.site-footer .social-links {
+  gap: 10px;
+}
+
+.site-footer .social-links a {
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.site-footer .social-links a:hover {
+  background: var(--green-mid);
+  border-color: var(--green-mid);
+  color: #fff;
+  transform: translateY(-5px);
+}
+
+/* FOOTER RESPONSIVE */
+
+@media (max-width: 700px) {
+  .site-footer {
+    padding-top: 40px;
+  }
+
+  .site-footer .footer-top {
+    flex-direction: column;
+    gap: 35px;
+  }
+
+  .site-footer .footer-links {
+    width: 100%;
+    gap: 35px;
+    flex-wrap: wrap;
+  }
+
+  .site-footer .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   ANIMATIONS AU DEFILEMENT
+========================================================= */
+
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(28px);
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
@@ -1094,7 +1366,57 @@ footer {
   transform: translateY(0);
 }
 
-/* ANIMATION DE PROGRESSION */
+/* Entrée du contenu principal */
+
+.hero .eyebrow-plain,
+.hero h1,
+.hero .lead,
+.hero .cta-row {
+  animation: hero-entrance 0.8s ease both;
+}
+
+.hero h1 {
+  animation-delay: 0.1s;
+}
+
+.hero .lead {
+  animation-delay: 0.2s;
+}
+
+.hero .cta-row {
+  animation-delay: 0.3s;
+}
+
+.hero-photo {
+  animation: hero-photo-entrance 1s ease both;
+}
+
+@keyframes hero-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-photo-entrance {
+  from {
+    opacity: 0;
+    transform: translateX(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =========================================================
+   BARRE DE PROGRESSION
+========================================================= */
+
 .progress-track {
   width: 100%;
   height: 5px;
@@ -1113,7 +1435,10 @@ footer {
   width: 100%;
 }
 
-/* ANIMATION DE LA VOIE FERREE */
+/* =========================================================
+   ANIMATION DE LA VOIE FERREE
+========================================================= */
+
 .rail-animation {
   position: relative;
   overflow: hidden;
@@ -1139,7 +1464,82 @@ footer {
   }
 }
 
-/* ACCESSIBILITE : LIMITER LES ANIMATIONS SI NECESSAIRE */
+/* =========================================================
+   RESPONSIVE GLOBAL
+========================================================= */
+
+@media (max-width: 760px) {
+  .wrap {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  section {
+    padding: 62px 0;
+  }
+
+  .page-hero {
+    padding: 52px 0 42px;
+  }
+
+  .section-head {
+    margin-bottom: 35px;
+  }
+
+  .footer-links {
+    gap: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-inner {
+    padding: 12px 20px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .brand .mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hero-inner {
+    padding: 45px 0;
+  }
+
+  .hero .cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    text-align: center;
+  }
+
+  .director {
+    padding: 24px;
+  }
+
+  .form {
+    padding: 22px;
+  }
+
+  .engagements {
+    margin: 0 8px;
+  }
+
+  .engagements .wrap {
+    padding: 0 20px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITE
+========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1148,5 +1548,10 @@ footer {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
