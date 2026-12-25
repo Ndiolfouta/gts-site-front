@@ -1,10 +1,14 @@
-
 /* =====================================================
    GTS-S.A. — JAVASCRIPT PRINCIPAL
    Menu mobile | Animations | Compteurs | Formulaire
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    /* Visiteur ayant demandé de réduire les animations (réglage de son appareil) */
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     /* =====================================
        1. MENU MOBILE
@@ -63,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ".presentation-grid, .fleet-gallery, .img-frame"
     );
 
-    if ("IntersectionObserver" in window) {
+    if ("IntersectionObserver" in window && !reduceMotion) {
 
         const observer = new IntersectionObserver(function (entries, obs) {
 
@@ -111,6 +115,13 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         const suffix = element.getAttribute("data-suffix") || "";
+
+        // Sans animation : on affiche directement la valeur finale
+        if (reduceMotion) {
+            element.textContent = target + suffix;
+            return;
+        }
+
         const duration = 1800;
         const startTime = performance.now();
 
@@ -199,7 +210,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =====================================
-       5. FORMULAIRE DE CONTACT
+       5. FORMULAIRE DE CONTACT (envoi réel via Formspree)
+       L'adresse d'envoi est celle de l'attribut « action »
+       de la balise <form> dans contact.html.
     ===================================== */
 
     const form = document.getElementById("contactForm");
@@ -208,48 +221,47 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const submitBtn = document.getElementById("submitBtn");
         const formMsg = document.getElementById("formMsg");
+        const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const defaultBtnText = submitBtn
+            ? submitBtn.textContent
+            : "Envoyer le message";
 
+        // Affiche un message : type = "success" ou "error"
+        function showMessage(text, type) {
+
+            if (!formMsg) return;
+
+            formMsg.textContent = text;
+            formMsg.className = "form-msg " + type;
+        }
+
+        // Entoure un champ invalide (couleur de la charte)
         function setFieldError(fieldName, hasError) {
 
             const field = form.elements.namedItem(fieldName);
 
             if (field) {
                 field.style.borderColor = hasError
-                    ? "#C62828"
+                    ? "#064218"
                     : "";
             }
         }
 
         function validate(data) {
 
-            let valid = true;
+            const name = (data.get("name") || "").trim();
+            const email = (data.get("email") || "").trim();
+            const message = (data.get("message") || "").trim();
 
-            const name = data.get("name");
-            const email = data.get("email");
-            const message = data.get("message");
+            const nameOk = name !== "";
+            const emailOk = EMAIL_REGEX.test(email);
+            const messageOk = message !== "";
 
-            setFieldError("name", !name || !name.trim());
-            setFieldError(
-                "email",
-                !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-            );
-            setFieldError(
-                "message",
-                !message || !message.trim()
-            );
+            setFieldError("name", !nameOk);
+            setFieldError("email", !emailOk);
+            setFieldError("message", !messageOk);
 
-            if (!name || !name.trim()) valid = false;
-
-            if (
-                !email ||
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-            ) {
-                valid = false;
-            }
-
-            if (!message || !message.trim()) valid = false;
-
-            return valid;
+            return nameOk && emailOk && messageOk;
         }
 
         form.addEventListener("submit", function (event) {
@@ -258,21 +270,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = new FormData(form);
 
-            // Protection anti-spam : champ invisible
-            const website = data.get("website");
+            // Protection anti-spam : champ invisible (reconnu par Formspree)
+            const trap = data.get("_gotcha");
 
-            if (website && website.trim() !== "") {
+            if (trap && trap.trim() !== "") {
                 return;
             }
 
             if (!validate(data)) {
-
-                if (formMsg) {
-                    formMsg.textContent =
-                        "Veuillez vérifier les champs obligatoires.";
-                    formMsg.style.color = "#C62828";
-                }
-
+                showMessage(
+                    "Veuillez vérifier les champs obligatoires.",
+                    "error"
+                );
                 return;
             }
 
@@ -281,34 +290,51 @@ document.addEventListener("DOMContentLoaded", function () {
                 submitBtn.textContent = "Envoi en cours...";
             }
 
-            if (formMsg) {
-                formMsg.textContent = "Traitement de votre demande...";
-                formMsg.style.color = "#12723C";
-            }
+            showMessage("Envoi de votre message...", "success");
 
-            /*
-              Simulation locale uniquement.
-              Ce code ne transmet pas réellement le message
-              à l'adresse contact@gts-sa.sn.
-            */
+            fetch(form.action, {
+                method: "POST",
+                body: data,
+                headers: { Accept: "application/json" }
+            })
+                .then(function (response) {
 
-            setTimeout(function () {
+                    if (!response.ok) {
+                        throw new Error(
+                            "Envoi refusé (code " + response.status + ")"
+                        );
+                    }
 
-                if (formMsg) {
-                    formMsg.textContent =
-                        "Votre formulaire a été validé. " +
-                        "L'envoi réel nécessite une connexion à un service serveur.";
-                    formMsg.style.color = "#12723C";
-                }
+                    form.reset();
 
-                form.reset();
+                    showMessage(
+                        "Merci, votre message a bien été envoyé. " +
+                        "Nous vous répondrons dans les meilleurs délais.",
+                        "success"
+                    );
 
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "Envoyer le message";
-                }
+                })
+                .catch(function (error) {
 
-            }, 1000);
+                    if (window.console) {
+                        console.error("Formulaire de contact :", error);
+                    }
+
+                    showMessage(
+                        "L'envoi a échoué. Réessayez, ou écrivez-nous " +
+                        "à contact@gts-sa.sn.",
+                        "error"
+                    );
+
+                })
+                .finally(function () {
+
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = defaultBtnText;
+                    }
+
+                });
 
         });
 
